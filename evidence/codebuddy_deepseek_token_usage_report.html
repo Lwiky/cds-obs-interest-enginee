@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>OBS Credit Interest — Token Usage Report</title>
+<style>
+  :root {
+    --red:#DB0011; --ink:#0f172a; --muted:#5b6472; --line:#e5e7eb;
+    --bg:#f6f7f9; --card:#ffffff; --soft:#f1f3f6;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1120px; margin:0 auto; padding:28px 24px 64px; }
+  header { background:var(--ink); color:#fff; border-radius:14px; padding:28px 32px; position:relative; overflow:hidden; }
+  header:before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--red); }
+  h1 { margin:0 0 6px; font-size:26px; letter-spacing:-.3px; }
+  .sub { color:#c7cdd6; font-size:13px; }
+  .tag { display:inline-block; margin-top:14px; padding:4px 10px; border-radius:999px;
+    background:rgba(219,0,17,.18); color:#ff8a93; font-size:12px; font-weight:600; letter-spacing:.3px; }
+  h2 { font-size:17px; margin:34px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--line); }
+  h2 .n { display:inline-block; width:24px; height:24px; line-height:24px; text-align:center;
+    border-radius:6px; background:var(--red); color:#fff; font-size:12px; margin-right:8px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card .k { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+  .card .v { font-size:24px; font-weight:700; margin-top:4px; letter-spacing:-.4px; }
+  .card .v.red { color:var(--red); }
+  .card .s { color:var(--muted); font-size:12px; margin-top:2px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:820px) { .grid2 { grid-template-columns:1fr; } }
+  .chart text { font-family:inherit; }
+  .chart .lbl { font-size:12px; fill:#374151; }
+  .chart .val { font-size:12px; fill:#111827; font-weight:600; }
+  .donut-big { font-size:26px; font-weight:700; fill:var(--ink); }
+  .donut-small { font-size:11px; fill:var(--muted); }
+  table { width:100%; border-collapse:collapse; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.5px;
+    color:var(--muted); background:var(--soft); padding:10px 12px; font-weight:600; }
+  td { padding:9px 12px; border-top:1px solid var(--line); vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.long td { background:#fff8f8; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; white-space:nowrap; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .badge.typed { background:#fdecee; color:var(--red); }
+  .badge.sys { background:#eef2f7; color:#475569; }
+  .note { color:var(--muted); font-size:12.5px; margin-top:10px; }
+  pre.prompt-box { background:var(--soft); border-left:4px solid var(--red); border-radius:8px;
+    padding:14px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+    white-space:pre-wrap; margin:0; line-height:1.55; }
+  .kpi-row { display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  .legend { display:flex; gap:16px; font-size:12px; color:var(--muted); margin-top:8px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  footer { margin-top:40px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; }
+  @media print { body { background:#fff; } .wrap { max-width:none; padding:12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Token Usage &amp; Build Report</h1>
+  <div class="sub">OBS Credit Interest web system · React UI · Java microservice · H2 database · SDD + TDD</div>
+  <div class="sub" style="margin-top:6px">Scope 2026-12-08 → 2026-12-09 · DeepSeek-only records · generated 2026-12-18 16:36:15</div>
+  <span class="tag">2026-12-08 → 2026-12-09 · MODEL DEEPSEEK-V4.1-FLASH · 7 PROMPTS · 387 REQUESTS · 558 TOOL CALLS · 56,256,341 TOKENS · 1.8 h HANDS-ON</span>
+</header>
+
+<div class="cards">
+  <div class="card"><div class="k">Total tokens</div><div class="v red">56.26 M</div><div class="s">56,256,341 across 387 requests</div></div>
+  <div class="card"><div class="k">Input tokens</div><div class="v">55.88 M</div><div class="s">98.1 % served from cache</div></div>
+  <div class="card"><div class="k">Output tokens</div><div class="v">0.37 M</div><div class="s">156,551 reasoning</div></div>
+  <div class="card"><div class="k">Model requests</div><div class="v">387</div><div class="s">avg 144 K in / 968 out</div></div>
+  <div class="card"><div class="k">Prompts typed</div><div class="v">7</div><div class="s">+ 4 system continuations</div></div>
+  <div class="card"><div class="k">Hands-on time</div><div class="v">1.8 h</div><div class="s">calendar span 0.6 days over 2 working days</div></div>
+</div>
+
+<div class="panel" style="margin-top:14px;border-left:4px solid var(--red)">
+  <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Model scope — DeepSeek only</div>
+  <p style="margin:6px 0 12px">Only records attributed to the DeepSeek model are counted in this report; every table, chart and time figure
+  below is filtered to these model responses. Non-DeepSeek model records excluded: none found in this transcript.
+  1 assistant notice with no model attribution (interruption / network-error notice) is also excluded.
+  Date scope: 2026-12-08 → 2026-12-09 only. Records dated outside that window are excluded (95 model requests, 98 tool calls, 10 typed prompts dropped).</p>
+  <table>
+    <thead><tr><th>Model</th><th class="num">Requests</th><th class="num">Input</th><th class="num">Output</th>
+    <th class="num">Total tokens</th><th class="num">Tool calls</th><th class="num">Reasoning blocks</th><th class="num">Share</th></tr></thead>
+    <tbody><tr><td><strong>DeepSeek-V4.1-Flash</strong> <span class='mono' style='color:var(--muted)'>deepseek-v4.1-flash</span></td><td class='num'>387</td><td class='num'>55,881,709</td><td class='num'>374,632</td><td class='num'>56,256,341</td><td class='num'>558</td><td class='num'>306</td><td class='num'>100.0 %</td></tr></tbody>
+  </table>
+</div>
+
+<h2><span class="n">1</span>Consolidated single prompt</h2>
+<div class="panel">
+  <p style="margin:0 0 6px"><strong>Original typed instruction</strong></p>
+  <pre class="prompt-box">based on OBS credit interest rate design to build HSBC web system, react ui, java microservice API and H2 database. SDD and TDD to develop it</pre>
+  <p style="margin:18px 0 6px"><strong>Consolidated build prompt</strong> — one self-contained prompt that captures what was built:</p>
+  <pre class="prompt-box">Build an HSBC-branded credit interest engine as a working full-stack web system from the OBS Credit Interest
+functional specification, developed spec-first (SDD) and test-first (TDD).
+
+Stack: Java 21 microservice (Spring Boot 3.5.x, Maven, H2 database, default port 8091) exposing REST under
+/api/v1 (health, scenarios, interest/calculate, interest/eod, ledger, adjustments, postings, reconciliation,
+schemes, tiers, fixings, profiles, dashboard, audit, meta/openapi.yaml); React 18 + TypeScript + Vite
+operations console (port 5180) with HSBC branding; permissive CORS for loopback origins. All money and rate
+arithmetic uses BigDecimal - no binary floating point - and rates are stored as decimal fractions
+(7% = 0.07) but rendered as percentages in the UI.
+
+Domain: a 7-stage pipeline - validation; scheme resolution by precedence (account override &gt; tier override &gt;
+segment &gt; product default, reverting after ValidTo); four-layer pricing (source x (1 + margin) + additive,
+then x (1 + variance) + spread + bonus, clamped to floor/cap); two-dimensional tier matrix (TRB band x
+balance band); straight and multi-step tier slicing; simple and daily compound interest; day-count options
+30/360 and Actual/365 with 14-dp daily factor and mid-interval splitting; 5-dp accrual with FR-07 truncation;
+negative credit interest routed to NCI and never netted; backdated recalculation producing additive delta
+adjustments with idempotency keys; daily accrual ledger; capitalisation postings; and an EOD reconciliation
+proof (opening + accruals + adjustments - capitalised = closing, residual 0.00000).
+
+Deliverables: the SDD pack in docs/spec (requirements FR-01..FR-11, domain model, OpenAPI 3.1, Gherkin
+acceptance features, traceability matrix); JUnit 5 + Spring Boot tests covering all 11 FRs and the golden
+scenarios; Vitest/RTL console tests; Playwright scripts capturing UI screenshots; REST golden runners; an
+Excel evidence workbook for the 26 golden test cases with screenshot evidence and PASS/FAIL verdicts; and a
+README with build, run and verification commands.</pre>
+  <p class="note">The application was driven by the single initial request above; the later prompts are operational
+  (pause / resume, progress check, the 26-case evidence workbook, and statistics / report requests).
+  The initial request alone produced 74 requests and 10.08 M tokens before the first pause;
+  the complete build, verification and evidence packs span 387 requests and 56.26 M tokens.</p>
+</div>
+
+<h2><span class="n">2</span>Prompts used</h2>
+<table>
+  <thead><tr><th>Timestamp</th><th>Kind</th><th>Prompt</th></tr></thead>
+  <tbody>
+    <tr><td class='mono'>2026-12-08 21:13:48</td><td><span class="badge typed">#1</span></td><td>based on OBS credit interest rate design to build HSBC web system, react ui, java microservice API and H2 database. SDD and TDD to develop it</td></tr><tr><td class='mono'>2026-12-08 22:10:40</td><td><span class="badge typed">#2</span></td><td>pause</td></tr><tr><td class='mono'>2026-12-09 09:35:03</td><td><span class="badge typed">#3</span></td><td>continue</td></tr><tr><td class='mono'>2026-12-09 09:43:21</td><td><span class="badge sys">system</span></td><td><em>Context compaction summary injected after conversation rollover</em></td></tr><tr><td class='mono'>2026-12-09 09:43:21</td><td><span class="badge sys">system</span></td><td><em>Auto-continue after compaction</em></td></tr><tr><td class='mono'>2026-12-09 10:48:42</td><td><span class="badge typed">#4</span></td><td>progress update please</td></tr><tr><td class='mono'>2026-12-09 11:00:48</td><td><span class="badge typed">#5</span></td><td>please run the 26 test cases defined in OBS_Credit_Interest_Calculation_26_Test_Case_Evidences excel and generate a testing report with screen shot evidence in the excel</td></tr><tr><td class='mono'>2026-12-09 11:14:52</td><td><span class="badge typed">#6</span></td><td>please prepare static for this task, token usage, how many prompts have been used, how much time did it take ?</td></tr><tr><td class='mono'>2026-12-09 11:16:46</td><td><span class="badge sys">system</span></td><td><em>Context compaction summary injected after conversation rollover</em></td></tr><tr><td class='mono'>2026-12-09 11:16:46</td><td><span class="badge sys">system</span></td><td><em>Auto-continue after compaction</em></td></tr><tr><td class='mono'>2026-12-09 11:53:10</td><td><span class="badge typed">#7</span></td><td>please prepare static for this project in table format, token usage, how many prompts have been used, how much time did it take ?</td></tr>
+  </tbody>
+</table>
+<p class="note">7 user-typed prompts; 4 system-injected messages
+(2 context compaction summaries + 2 auto-continue lines).</p>
+
+
+<h2><span class="n">3</span>Time taken</h2>
+<div class="cards" style="margin-top:0">
+  <div class="card"><div class="k">Hands-on time</div><div class="v red">1.8 h</div><div class="s">gaps between requests, capped at 5 min</div></div>
+  <div class="card"><div class="k">Wall-clock span</div><div class="v">14.7 h</div><div class="s">2026-12-08 21:13:48 → 2026-12-09 11:53:46</div></div>
+  <div class="card"><div class="k">Longest break</div><div class="v">11.4 h</div><div class="s">12-08 22:10 → 12-09 09:35</div></div>
+  <div class="card"><div class="k">Working days</div><div class="v">2</div><div class="s">days with at least one model request</div></div>
+</div>
+<div class="panel" style="margin-top:14px">
+  <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Hands-on work vs calendar span</div>
+  <svg viewBox="0 0 760 26" width="100%" role="img" aria-label="Active vs idle time"><rect x="0" y="4" width="760" height="18" rx="4" fill="#e5e7eb"/><rect x="0" y="4" width="93.0" height="18" rx="4" fill="#DB0011"/></svg>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--red)"></span>Hands-on 1.8 h</span>
+    <span><span class="dot" style="background:#e5e7eb"></span>Idle / breaks 12.9 h</span>
+  </div>
+  <p class="note">Hands-on time is the sum of the gaps between consecutive model requests, each capped at 5 minutes;
+  gaps of 5 minutes or more count as idle, so multi-day breaks are excluded.</p>
+</div>
+
+<h3 style="font-size:14px;margin:20px 0 10px">Working days</h3>
+<table>
+  <thead><tr><th>Date</th><th>Window</th><th class="num">Hands-on</th><th class="num">Requests</th><th class="num">Tokens</th></tr></thead>
+  <tbody><tr><td class='mono'>2026-12-08 (Tue)</td><td class='mono'>21:13 → 22:10</td><td class='num'>29.9 min</td><td class='num'>75</td><td class='num'>10,309,299</td></tr><tr><td class='mono'>2026-12-09 (Wed)</td><td class='mono'>09:35 → 11:53</td><td class='num'>1.3 h</td><td class='num'>312</td><td class='num'>45,947,042</td></tr></tbody>
+</table>
+
+<h3 style="font-size:14px;margin:20px 0 10px">Phase timeline</h3>
+<table>
+  <thead><tr><th>Phase</th><th>Started</th><th class="num">Hands-on</th><th class="num">Idle inside</th><th class="num">Wall</th></tr></thead>
+  <tbody><tr><td><strong>Initial build</strong></td><td class='mono'>12-08 21:13</td><td class='num'>29.9 min</td><td class='num'>26.9 min</td><td class='num'>56.9 min</td></tr><tr><td><strong>Paused</strong></td><td class='mono'>12-08 22:10</td><td class='num'>0 s</td><td class='num'>11.4 h</td><td class='num'>11.4 h</td></tr><tr><td><strong>Resume</strong></td><td class='mono'>12-09 09:35</td><td class='num'>49.7 min</td><td class='num'>23.9 min</td><td class='num'>1.2 h</td></tr><tr><td><strong>Progress update</strong></td><td class='mono'>12-09 10:48</td><td class='num'>5.0 min</td><td class='num'>7.1 min</td><td class='num'>12.1 min</td></tr><tr><td><strong>26-case workbook run</strong></td><td class='mono'>12-09 11:00</td><td class='num'>14.1 min</td><td class='num'>0 s</td><td class='num'>14.1 min</td></tr><tr><td><strong>Statistics request (chat)</strong></td><td class='mono'>12-09 11:14</td><td class='num'>8.4 min</td><td class='num'>29.9 min</td><td class='num'>38.3 min</td></tr><tr><td><strong>Statistics request (tables)</strong></td><td class='mono'>12-09 11:53</td><td class='num'>26 s</td><td class='num'>10 s</td><td class='num'>36 s</td></tr></tbody>
+</table>
+
+<h3 style="font-size:14px;margin:20px 0 10px">Idle gaps ≥ 5 min</h3>
+<table>
+  <thead><tr><th>From</th><th>To</th><th class="num">Duration</th><th>Type</th></tr></thead>
+  <tbody><tr><td class='mono'>12-08 21:15</td><td class='mono'>12-08 21:45</td><td class='num'>30.3 min</td><td>pause</td></tr><tr><td class='mono'>12-08 21:47</td><td class='mono'>12-08 21:53</td><td class='num'>5.9 min</td><td>pause</td></tr><tr class='long'><td class='mono'>12-08 22:10</td><td class='mono'>12-09 09:35</td><td class='num'>11.4 h</td><td>multi-day break</td></tr><tr><td class='mono'>12-09 09:47</td><td class='mono'>12-09 09:52</td><td class='num'>5.0 min</td><td>pause</td></tr><tr><td class='mono'>12-09 09:59</td><td class='mono'>12-09 10:04</td><td class='num'>5.0 min</td><td>pause</td></tr><tr><td class='mono'>12-09 10:20</td><td class='mono'>12-09 10:48</td><td class='num'>28.7 min</td><td>pause</td></tr><tr><td class='mono'>12-09 10:48</td><td class='mono'>12-09 11:00</td><td class='num'>12.0 min</td><td>pause</td></tr><tr><td class='mono'>12-09 11:18</td><td class='mono'>12-09 11:53</td><td class='num'>34.7 min</td><td>pause</td></tr></tbody>
+</table>
+
+<h2><span class="n">4</span>Token usage by phase</h2>
+<table>
+  <thead>
+    <tr><th>Phase</th><th>Window</th><th class="num">Requests</th><th class="num">Input</th><th class="num">Output</th>
+    <th class="num">Total</th><th class="num">Share</th><th class="num">Hands-on</th></tr>
+  </thead>
+  <tbody><tr><td><strong>Initial build</strong></td><td class='mono'>12-08 21:13 → 22:10</td><td class='num'>74</td><td class='num'>9,903,854</td><td class='num'>176,017</td><td class='num'>10,079,871</td><td class='num'>17.9 %</td><td class='num'>29.9 min</td></tr><tr><td><strong>Paused</strong></td><td class='mono'>12-08 22:10 → 09:35</td><td class='num'>1</td><td class='num'>228,894</td><td class='num'>534</td><td class='num'>229,428</td><td class='num'>0.4 %</td><td class='num'>0 s</td></tr><tr><td><strong>Resume</strong></td><td class='mono'>12-09 09:35 → 10:48</td><td class='num'>211</td><td class='num'>26,984,425</td><td class='num'>119,690</td><td class='num'>27,104,115</td><td class='num'>48.2 %</td><td class='num'>49.7 min</td></tr><tr><td><strong>Progress update</strong></td><td class='mono'>12-09 10:48 → 11:00</td><td class='num'>1</td><td class='num'>184,291</td><td class='num'>451</td><td class='num'>184,742</td><td class='num'>0.3 %</td><td class='num'>5.0 min</td></tr><tr><td><strong>26-case workbook run</strong></td><td class='mono'>12-09 11:00 → 11:14</td><td class='num'>67</td><td class='num'>15,684,877</td><td class='num'>53,062</td><td class='num'>15,737,939</td><td class='num'>28.0 %</td><td class='num'>14.1 min</td></tr><tr><td><strong>Statistics request (chat)</strong></td><td class='mono'>12-09 11:14 → 11:53</td><td class='num'>29</td><td class='num'>2,741,312</td><td class='num'>20,396</td><td class='num'>2,761,708</td><td class='num'>4.9 %</td><td class='num'>8.4 min</td></tr><tr><td><strong>Statistics request (tables)</strong></td><td class='mono'>12-09 11:53 → 11:53</td><td class='num'>4</td><td class='num'>154,056</td><td class='num'>4,482</td><td class='num'>158,538</td><td class='num'>0.3 %</td><td class='num'>26 s</td></tr></tbody>
+  <tfoot>
+    <tr style="font-weight:700;background:var(--soft)">
+      <td colspan="2">Total</td><td class="num">387</td><td class="num">55,881,709</td>
+      <td class="num">374,632</td><td class="num">56,256,341</td><td class="num">100.0 %</td>
+      <td class="num">1.8 h</td>
+    </tr>
+  </tfoot>
+</table>
+
+<div class="grid2" style="margin-top:14px">
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Requests per phase</div>
+    <svg viewBox="0 0 760 254" width="100%" role="img" aria-label="Requests per phase" class="chart"><text x="0" y="25" class="lbl">Initial build</text><rect x="230" y="12" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="12" width="147.3" height="16" rx="3" fill="#DB0011"/><text x="385.3" y="25" class="val">74</text><text x="0" y="59" class="lbl">Paused</text><rect x="230" y="46" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="46" width="2.0" height="16" rx="3" fill="#DB0011"/><text x="240.0" y="59" class="val">1</text><text x="0" y="93" class="lbl">Resume</text><rect x="230" y="80" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="80" width="420.0" height="16" rx="3" fill="#DB0011"/><text x="658.0" y="93" class="val">211</text><text x="0" y="127" class="lbl">Progress update</text><rect x="230" y="114" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="114" width="2.0" height="16" rx="3" fill="#DB0011"/><text x="240.0" y="127" class="val">1</text><text x="0" y="161" class="lbl">26-case workbook run</text><rect x="230" y="148" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="148" width="133.4" height="16" rx="3" fill="#DB0011"/><text x="371.4" y="161" class="val">67</text><text x="0" y="195" class="lbl">Statistics request (chat)</text><rect x="230" y="182" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="182" width="57.7" height="16" rx="3" fill="#DB0011"/><text x="295.7" y="195" class="val">29</text><text x="0" y="229" class="lbl">Statistics request (tables)</text><rect x="230" y="216" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="216" width="8.0" height="16" rx="3" fill="#DB0011"/><text x="246.0" y="229" class="val">4</text></svg>
+  </div>
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Total tokens per phase</div>
+    <svg viewBox="0 0 760 254" width="100%" role="img" aria-label="Total tokens per phase" class="chart"><text x="0" y="25" class="lbl">Initial build</text><rect x="230" y="12" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="12" width="156.2" height="16" rx="3" fill="#0f172a"/><text x="394.2" y="25" class="val">10.08 M</text><text x="0" y="59" class="lbl">Paused</text><rect x="230" y="46" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="46" width="3.6" height="16" rx="3" fill="#0f172a"/><text x="241.6" y="59" class="val">0.23 M</text><text x="0" y="93" class="lbl">Resume</text><rect x="230" y="80" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="80" width="420.0" height="16" rx="3" fill="#0f172a"/><text x="658.0" y="93" class="val">27.10 M</text><text x="0" y="127" class="lbl">Progress update</text><rect x="230" y="114" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="114" width="2.9" height="16" rx="3" fill="#0f172a"/><text x="240.9" y="127" class="val">0.18 M</text><text x="0" y="161" class="lbl">26-case workbook run</text><rect x="230" y="148" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="148" width="243.9" height="16" rx="3" fill="#0f172a"/><text x="481.9" y="161" class="val">15.74 M</text><text x="0" y="195" class="lbl">Statistics request (chat)</text><rect x="230" y="182" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="182" width="42.8" height="16" rx="3" fill="#0f172a"/><text x="280.8" y="195" class="val">2.76 M</text><text x="0" y="229" class="lbl">Statistics request (tables)</text><rect x="230" y="216" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="216" width="2.5" height="16" rx="3" fill="#0f172a"/><text x="240.5" y="229" class="val">0.16 M</text></svg>
+  </div>
+</div>
+<div class="grid2" style="margin-top:14px">
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Output tokens per phase</div>
+    <svg viewBox="0 0 760 254" width="100%" role="img" aria-label="Output tokens per phase" class="chart"><text x="0" y="25" class="lbl">Initial build</text><rect x="230" y="12" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="12" width="420.0" height="16" rx="3" fill="#2563eb"/><text x="658.0" y="25" class="val">176.0 K</text><text x="0" y="59" class="lbl">Paused</text><rect x="230" y="46" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="46" width="2.0" height="16" rx="3" fill="#2563eb"/><text x="240.0" y="59" class="val">0.5 K</text><text x="0" y="93" class="lbl">Resume</text><rect x="230" y="80" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="80" width="285.6" height="16" rx="3" fill="#2563eb"/><text x="523.6" y="93" class="val">119.7 K</text><text x="0" y="127" class="lbl">Progress update</text><rect x="230" y="114" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="114" width="2.0" height="16" rx="3" fill="#2563eb"/><text x="240.0" y="127" class="val">0.5 K</text><text x="0" y="161" class="lbl">26-case workbook run</text><rect x="230" y="148" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="148" width="126.6" height="16" rx="3" fill="#2563eb"/><text x="364.6" y="161" class="val">53.1 K</text><text x="0" y="195" class="lbl">Statistics request (chat)</text><rect x="230" y="182" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="182" width="48.7" height="16" rx="3" fill="#2563eb"/><text x="286.7" y="195" class="val">20.4 K</text><text x="0" y="229" class="lbl">Statistics request (tables)</text><rect x="230" y="216" width="420" height="16" rx="3" fill="#eef0f3"/><rect x="230" y="216" width="10.7" height="16" rx="3" fill="#2563eb"/><text x="248.7" y="229" class="val">4.5 K</text></svg>
+  </div>
+  <div class="panel kpi-row">
+    <svg viewBox="0 0 180 180" width="180" height="180" role="img" aria-label="Cache hit rate"><circle cx="90" cy="90" r="70" fill="none" stroke="#e5e7eb" stroke-width="22"/><circle cx="90" cy="90" r="70" fill="none" stroke="#DB0011" stroke-width="22" stroke-dasharray="431.6 8.2" transform="rotate(-90 90 90)"/><text x="90" y="86" text-anchor="middle" class="donut-big">98.1%</text><text x="90" y="108" text-anchor="middle" class="donut-small">cache hit</text></svg>
+    <div>
+      <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Cache efficiency</div>
+      <p style="margin:6px 0 0"><strong>54,840,576</strong> of <strong>55,881,709</strong> input tokens were
+      served from cache. Only <strong>1,041,133</strong> input tokens (1.9 %) were sent fresh.</p>
+      <p class="note" style="margin:6px 0 0">A single prompt generates many model requests because every tool call
+      re-sends the conversation context; prompt caching makes that affordable.</p>
+    </div>
+  </div>
+</div>
+
+
+<h2><span class="n">5</span>Input token breakdown — why it costs so much</h2>
+<div class="cards" style="margin-top:0">
+  <div class="card"><div class="k">Input tokens</div><div class="v red">55.88 M</div><div class="s">387 requests × avg 144,397</div></div>
+  <div class="card"><div class="k">Conversation re-sent</div><div class="v">39.18 M</div><div class="s">70.1 % of input</div></div>
+  <div class="card"><div class="k">Fixed context overhead</div><div class="v">16.70 M</div><div class="s">29.9 % · ~43,146 / request</div></div>
+  <div class="card"><div class="k">Skills catalog</div><div class="v">0.28 M</div><div class="s">0.5 % — negligible</div></div>
+</div>
+<table style="margin-top:14px">
+  <thead><tr><th>Context category</th><th class="num">Avg / request</th><th class="num">Total input tokens</th><th class="num">Share</th><th>Nature</th></tr></thead>
+  <tbody><tr><td><strong>Conversation &amp; tool results</strong></td><td class='num'>101,251</td><td class='num'>39,184,063</td><td class='num'>70.1 %</td><td>re-sent history; grows until compaction</td></tr><tr><td><strong>Tool definitions (native)</strong></td><td class='num'>27,351</td><td class='num'>10,584,949</td><td class='num'>18.9 %</td><td>fixed per request</td></tr><tr><td><strong>MCP tool definitions</strong></td><td class='num'>12,273</td><td class='num'>4,749,639</td><td class='num'>8.5 %</td><td>fixed per request</td></tr><tr><td><strong>System prompt</strong></td><td class='num'>2,791</td><td class='num'>1,080,258</td><td class='num'>1.9 %</td><td>fixed per request</td></tr><tr><td><strong>Skills catalog</strong></td><td class='num'>731</td><td class='num'>282,799</td><td class='num'>0.5 %</td><td>fixed per request</td></tr></tbody>
+  <tfoot><tr style="font-weight:700;background:var(--soft)"><td>Total input</td><td class="num">144,397</td>
+  <td class="num">55,881,709</td><td class="num">100.0 %</td><td></td></tr></tfoot>
+</table>
+<p class="note">Estimated by scaling each request's input tokens with the context composition of the nearest
+<span class="mono">context-usage</span> snapshot recorded by the IDE (13 snapshots in this transcript).</p>
+<div class="grid2" style="margin-top:14px">
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Input tokens by category</div>
+    <svg viewBox="0 0 760 186" width="100%" role="img" aria-label="Input tokens by context category" class="chart"><text x="0" y="25" class="lbl">Conversation &amp; tool results</text><rect x="250" y="12" width="400" height="16" rx="3" fill="#eef0f3"/><rect x="250" y="12" width="400.0" height="16" rx="3" fill="#DB0011"/><text x="658.0" y="25" class="val">39.2 M</text><text x="0" y="59" class="lbl">Tool definitions (native)</text><rect x="250" y="46" width="400" height="16" rx="3" fill="#eef0f3"/><rect x="250" y="46" width="108.1" height="16" rx="3" fill="#DB0011"/><text x="366.1" y="59" class="val">10.6 M</text><text x="0" y="93" class="lbl">MCP tool definitions</text><rect x="250" y="80" width="400" height="16" rx="3" fill="#eef0f3"/><rect x="250" y="80" width="48.5" height="16" rx="3" fill="#DB0011"/><text x="306.5" y="93" class="val">4.7 M</text><text x="0" y="127" class="lbl">System prompt</text><rect x="250" y="114" width="400" height="16" rx="3" fill="#eef0f3"/><rect x="250" y="114" width="11.0" height="16" rx="3" fill="#DB0011"/><text x="269.0" y="127" class="val">1.1 M</text><text x="0" y="161" class="lbl">Skills catalog</text><rect x="250" y="148" width="400" height="16" rx="3" fill="#eef0f3"/><rect x="250" y="148" width="2.9" height="16" rx="3" fill="#DB0011"/><text x="260.9" y="161" class="val">0.3 M</text></svg>
+  </div>
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">What drives the bill</div>
+    <ul style="margin:10px 0 0;padding-left:18px;line-height:1.7">
+      <li><strong>Request count × context size.</strong> Each of the 387 requests re-sends the full prompt; average input is 144,397 tokens.</li>
+      <li><strong>Conversation is 70.1 %.</strong> History grows to 240–290 K tokens before it is compacted; 2 compactions reset it.</li>
+      <li><strong>Fixed overhead is 29.9 %.</strong> Tool and MCP definitions are re-sent on every request (~43,146 tokens before the skills catalog).</li>
+      <li><strong>Skills are NOT the problem:</strong> 0.28 M (0.5 %). MCP tool definitions (4.75 M, 8.5 %) are the largest removable context.</li>
+      <li><strong>Prompt cache absorbs it:</strong> 98.1 % of input was served from cache; fresh input was only 1,041,133 tokens and output 374,632 tokens.</li>
+    </ul>
+  </div>
+</div>
+<h3 style="font-size:14px;margin:20px 0 10px">Context composition at snapshot points (tokens)</h3>
+<table>
+  <thead><tr><th>Point</th><th>Time</th><th class="num">Conversation</th><th class="num">Tools</th><th class="num">MCP</th><th class="num">System</th><th class="num">Skills</th><th class="num">Total</th></tr></thead>
+  <tbody><tr><td>Peak before compaction</td><td class='mono'>12-09 11:11</td><td class='num'>198,295</td><td class='num'>40,132</td><td class='num'>19,536</td><td class='num'>4,172</td><td class='num'>1,061</td><td class='num'>263,197</td></tr><tr><td>After compaction</td><td class='mono'>12-09 11:18</td><td class='num'>6,850</td><td class='num'>17,162</td><td class='num'>8,355</td><td class='num'>1,642</td><td class='num'>454</td><td class='num'>34,464</td></tr><tr><td>Latest snapshot</td><td class='mono'>12-09 11:53</td><td class='num'>9,668</td><td class='num'>18,980</td><td class='num'>9,239</td><td class='num'>1,973</td><td class='num'>502</td><td class='num'>40,363</td></tr></tbody>
+</table>
+
+<h2><span class="n">6</span>Tool call statistics</h2>
+<div class="cards" style="margin-top:0">
+  <div class="card"><div class="k">Tool calls</div><div class="v red">558</div><div class="s">16 distinct tools</div></div>
+  <div class="card"><div class="k">Matched results</div><div class="v">556</div><div class="s">2 still in flight</div></div>
+  <div class="card"><div class="k">Tool execution time</div><div class="v">1553.7 s</div><div class="s">excludes waiting on user reply</div></div>
+  <div class="card"><div class="k">Non-completed</div><div class="v">1</div><div class="s">status other than completed</div></div>
+</div>
+<div class="grid2" style="margin-top:14px">
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Calls per tool</div>
+    <svg viewBox="0 0 760 376" width="100%" role="img" aria-label="Calls per tool" class="chart"><text x="0" y="25" class="lbl">Bash</text><rect x="170" y="12" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="12" width="480.0" height="16" rx="3" fill="#DB0011"/><text x="658.0" y="25" class="val">248</text><text x="0" y="55" class="lbl">Write</text><rect x="170" y="42" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="42" width="240.0" height="16" rx="3" fill="#DB0011"/><text x="418.0" y="55" class="val">124</text><text x="0" y="85" class="lbl">Edit</text><rect x="170" y="72" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="72" width="116.1" height="16" rx="3" fill="#DB0011"/><text x="294.1" y="85" class="val">60</text><text x="0" y="115" class="lbl">Read</text><rect x="170" y="102" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="102" width="87.1" height="16" rx="3" fill="#DB0011"/><text x="265.1" y="115" class="val">45</text><text x="0" y="145" class="lbl">ViewImage</text><rect x="170" y="132" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="132" width="61.9" height="16" rx="3" fill="#DB0011"/><text x="239.9" y="145" class="val">32</text><text x="0" y="175" class="lbl">TaskStop</text><rect x="170" y="162" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="162" width="31.0" height="16" rx="3" fill="#DB0011"/><text x="209.0" y="175" class="val">16</text><text x="0" y="205" class="lbl">TaskUpdate</text><rect x="170" y="192" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="192" width="23.2" height="16" rx="3" fill="#DB0011"/><text x="201.2" y="205" class="val">12</text><text x="0" y="235" class="lbl">TaskCreate</text><rect x="170" y="222" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="222" width="15.5" height="16" rx="3" fill="#DB0011"/><text x="193.5" y="235" class="val">8</text><text x="0" y="265" class="lbl">Grep</text><rect x="170" y="252" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="252" width="7.7" height="16" rx="3" fill="#DB0011"/><text x="185.7" y="265" class="val">4</text><text x="0" y="295" class="lbl">TaskOutput</text><rect x="170" y="282" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="282" width="3.9" height="16" rx="3" fill="#DB0011"/><text x="181.9" y="295" class="val">2</text><text x="0" y="325" class="lbl">ToolSearch</text><rect x="170" y="312" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="312" width="3.9" height="16" rx="3" fill="#DB0011"/><text x="181.9" y="325" class="val">2</text><text x="0" y="355" class="lbl">AskUserQuestion</text><rect x="170" y="342" width="480" height="16" rx="3" fill="#eef0f3"/><rect x="170" y="342" width="2.0" height="16" rx="3" fill="#DB0011"/><text x="180.0" y="355" class="val">1</text></svg>
+  </div>
+  <div class="panel">
+    <div class="k" style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px">Most-called tools</div>
+    <table style="border:none;margin-top:10px">
+      <thead><tr><th>Tool</th><th class="num">Calls</th><th class="num">Share</th></tr></thead>
+      <tbody><tr><td>Bash</td><td class='num'>248</td><td class='num'>44.4 %</td></tr><tr><td>Write</td><td class='num'>124</td><td class='num'>22.2 %</td></tr><tr><td>Edit</td><td class='num'>60</td><td class='num'>10.8 %</td></tr><tr><td>Read</td><td class='num'>45</td><td class='num'>8.1 %</td></tr><tr><td>ViewImage</td><td class='num'>32</td><td class='num'>5.7 %</td></tr><tr><td>TaskStop</td><td class='num'>16</td><td class='num'>2.9 %</td></tr><tr><td>TaskUpdate</td><td class='num'>12</td><td class='num'>2.2 %</td></tr><tr><td>TaskCreate</td><td class='num'>8</td><td class='num'>1.4 %</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<h3 style="font-size:14px;margin:20px 0 10px">Tools used in this session</h3>
+<table>
+  <thead><tr><th>Tool</th><th class="num">Calls</th><th class="num">Share</th><th class="num">Total time</th><th class="num">Avg time</th><th class="num">Non-completed</th></tr></thead>
+  <tbody><tr><td><strong>Bash</strong></td><td class='num'>248</td><td class='num'>44.4 %</td><td class='num'>1289.4 s</td><td class='num'>5.20 s</td><td class='num'>0</td></tr><tr><td><strong>Write</strong></td><td class='num'>124</td><td class='num'>22.2 %</td><td class='num'>48.5 s</td><td class='num'>0.39 s</td><td class='num'>0</td></tr><tr><td><strong>Edit</strong></td><td class='num'>60</td><td class='num'>10.8 %</td><td class='num'>17.8 s</td><td class='num'>0.30 s</td><td class='num'>1</td></tr><tr><td><strong>Read</strong></td><td class='num'>45</td><td class='num'>8.1 %</td><td class='num'>3.0 s</td><td class='num'>0.07 s</td><td class='num'>0</td></tr><tr><td><strong>ViewImage</strong></td><td class='num'>32</td><td class='num'>5.7 %</td><td class='num'>5.2 s</td><td class='num'>0.16 s</td><td class='num'>0</td></tr><tr><td><strong>TaskStop</strong></td><td class='num'>16</td><td class='num'>2.9 %</td><td class='num'>0.6 s</td><td class='num'>0.03 s</td><td class='num'>0</td></tr><tr><td><strong>TaskUpdate</strong></td><td class='num'>12</td><td class='num'>2.2 %</td><td class='num'>6.2 s</td><td class='num'>0.52 s</td><td class='num'>0</td></tr><tr><td><strong>TaskCreate</strong></td><td class='num'>8</td><td class='num'>1.4 %</td><td class='num'>1.1 s</td><td class='num'>0.14 s</td><td class='num'>0</td></tr><tr><td><strong>Grep</strong></td><td class='num'>4</td><td class='num'>0.7 %</td><td class='num'>1.0 s</td><td class='num'>0.25 s</td><td class='num'>0</td></tr><tr><td><strong>TaskOutput</strong></td><td class='num'>2</td><td class='num'>0.4 %</td><td class='num'>180.0 s</td><td class='num'>90.01 s</td><td class='num'>0</td></tr><tr><td><strong>ToolSearch</strong></td><td class='num'>2</td><td class='num'>0.4 %</td><td class='num'>0.0 s</td><td class='num'>0.00 s</td><td class='num'>0</td></tr><tr><td><strong>AskUserQuestion</strong></td><td class='num'>1</td><td class='num'>0.2 %</td><td class='num'>1818.8 s</td><td class='num'>1818.83 s</td><td class='num'>0</td></tr><tr><td><strong>DeferExecuteTool</strong></td><td class='num'>1</td><td class='num'>0.2 %</td><td class='num'>0.1 s</td><td class='num'>0.08 s</td><td class='num'>0</td></tr><tr><td><strong>ExitPlanMode</strong></td><td class='num'>1</td><td class='num'>0.2 %</td><td class='num'>353.3 s</td><td class='num'>353.30 s</td><td class='num'>0</td></tr><tr><td><strong>Glob</strong></td><td class='num'>1</td><td class='num'>0.2 %</td><td class='num'>0.5 s</td><td class='num'>0.54 s</td><td class='num'>0</td></tr><tr><td><strong>TaskList</strong></td><td class='num'>1</td><td class='num'>0.2 %</td><td class='num'>0.2 s</td><td class='num'>0.24 s</td><td class='num'>0</td></tr></tbody>
+  <tfoot>
+    <tr style="font-weight:700;background:var(--soft)">
+      <td>Total</td><td class="num">558</td><td class="num">100.0 %</td>
+      <td class="num">3725.8 s</td>
+      <td class="num">6.68 s</td><td class="num">1</td>
+    </tr>
+  </tfoot>
+</table>
+<p class="note">Counts come from the <span class="mono">function_call</span> records of the transcript, paired with their
+<span class="mono">function_call_result</span> by call id for durations. A call still awaiting its result at snapshot time
+is counted but excluded from the time columns. Durations of <span class="mono">AskUserQuestion</span>,
+<span class="mono">ExitPlanMode</span> and <span class="mono">TaskOutput</span> include blocking wait time
+(your reply / a background job) and are excluded from the tool-execution-time card; the table shows their raw duration.</p>
+
+<h2><span class="n">7</span>Activity summary</h2>
+<table>
+  <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+  <tbody>
+    <tr><td>User messages (typed)</td><td class="num">7</td></tr>
+    <tr><td>System continuation / compaction messages</td><td class="num">4</td></tr>
+    <tr><td>Assistant messages (DeepSeek)</td><td class="num">82</td></tr>
+    <tr><td>Model requests</td><td class="num">387</td></tr>
+    <tr><td>Tool calls</td><td class="num">558</td></tr>
+    <tr><td>Tool results</td><td class="num">556</td></tr>
+    <tr><td>Reasoning blocks (DeepSeek)</td><td class="num">306</td></tr>
+    <tr><td>Context compactions</td><td class="num">2</td></tr>
+    <tr><td>Cache hit rate (input tokens)</td><td class="num">98.1 %</td></tr>
+    <tr><td>Average input per request</td><td class="num">144,397</td></tr>
+    <tr><td>Average output per request</td><td class="num">968</td></tr>
+    <tr><td>Peak context window</td><td class="num">263,196 tokens</td></tr>
+    <tr><td>Hands-on time</td><td class="num">1.8 h</td></tr>
+    <tr><td>Wall-clock span (multi-day)</td><td class="num">14.7 h</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  Source: CodeBuddy session transcript <span class="mono">~/.codebuddy/projects/Users-wiky-OBS Spec-Deepseek/e83c108d-0821-4892-8e6d-7f3f255cb30a.jsonl</span>.
+  Token counts are the usage fields reported per DeepSeek model response, de-duplicated by message id; total = input + output.
+  Records from any other model, assistant notices with no model attribution, and records outside the date scope
+  (2026-12-08 → 2026-12-09) are excluded.
+  Hands-on time = sum of gaps between consecutive model requests, each capped at 5 minutes (gaps of 5 minutes or more count as idle).
+  Report generated 2026-12-18 16:36:15.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,737 @@
+openapi: 3.1.0
+info:
+  title: HSBC OBS Credit Interest API
+  version: 1.0.0
+  description: |
+    Contract for the OBS Credit Interest Calculation Engine. Rates are decimal
+    fractions (7% = 0.07). Stored accruals are scale 5, factors scale 14,
+    presentment scale 2. See docs/spec/requirements.md for normative rules.
+servers:
+  - url: http://localhost:8090
+    description: Local engine
+tags:
+  - name: Meta
+  - name: Scenarios
+  - name: Calculation
+  - name: Ledger
+  - name: Postings
+  - name: Configuration
+  - name: Operations
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [Meta]
+      operationId: health
+      responses:
+        '200':
+          description: Service liveness
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, timestamp]
+                properties:
+                  status: { type: string, enum: [UP] }
+                  service: { type: string }
+                  timestamp: { type: string, format: date-time }
+
+  /api/v1/meta/openapi.yaml:
+    get:
+      tags: [Meta]
+      operationId: contract
+      responses:
+        '200':
+          description: The OpenAPI contract served by the running service
+          content:
+            application/yaml:
+              schema: { type: string }
+
+  /api/v1/scenarios:
+    get:
+      tags: [Scenarios]
+      operationId: listScenarios
+      responses:
+        '200':
+          description: The 26 golden specification scenarios
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, scenarios]
+                properties:
+                  count: { type: integer, example: 26 }
+                  scenarios:
+                    type: array
+                    items: { $ref: '#/components/schemas/Scenario' }
+
+  /api/v1/scenarios/{scenarioId}:
+    get:
+      tags: [Scenarios]
+      operationId: getScenario
+      parameters:
+        - $ref: '#/components/parameters/ScenarioId'
+      responses:
+        '200':
+          description: One golden scenario
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Scenario' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/interest/calculate:
+    post:
+      tags: [Calculation]
+      operationId: calculate
+      description: Deterministic calculation with full audit breakdown. Does not persist.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CalculationRequest' }
+      responses:
+        '200':
+          description: Calculation result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalculationResponse' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /api/v1/interest/eod:
+    post:
+      tags: [Calculation]
+      operationId: runEod
+      description: Calculate, persist the daily accrual and write the reconciliation record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CalculationRequest' }
+      responses:
+        '200':
+          description: Persisted accrual plus reconciliation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EodResponse' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /api/v1/ledger/{accountId}:
+    get:
+      tags: [Ledger]
+      operationId: getLedger
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Accruals, adjustments, postings and position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LedgerView' }
+
+  /api/v1/adjustments:
+    get:
+      tags: [Ledger]
+      operationId: listAdjustments
+      parameters:
+        - $ref: '#/components/parameters/AccountIdQuery'
+      responses:
+        '200':
+          description: Adjustment journal
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Adjustment' }
+    post:
+      tags: [Ledger]
+      operationId: postAdjustment
+      description: Backdated replay producing a delta adjustment (idempotent).
+      parameters:
+        - $ref: '#/components/parameters/OperatorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdjustmentRequest' }
+      responses:
+        '200':
+          description: Adjustment outcome
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdjustmentResponse' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /api/v1/postings:
+    get:
+      tags: [Postings]
+      operationId: listPostings
+      parameters:
+        - $ref: '#/components/parameters/AccountIdQuery'
+      responses:
+        '200':
+          description: Posting instructions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PostingInstruction' }
+    post:
+      tags: [Postings]
+      operationId: capitalize
+      description: Capitalize the accrued position for a period (idempotent).
+      parameters:
+        - $ref: '#/components/parameters/OperatorHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CapitalizationRequest' }
+      responses:
+        '200':
+          description: Posting instruction and closing position
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CapitalizationResponse' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /api/v1/reconciliation/{accountId}:
+    get:
+      tags: [Ledger]
+      operationId: getReconciliation
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Roll-forward proof
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reconciliation' }
+
+  /api/v1/schemes:
+    get:
+      tags: [Configuration]
+      operationId: listSchemes
+      responses:
+        '200':
+          description: Scheme definitions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Scheme' }
+
+  /api/v1/schemes/{schemeId}/tiers:
+    get:
+      tags: [Configuration]
+      operationId: getTiers
+      parameters:
+        - name: schemeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Tier matrix with deployment validation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TierMatrixView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/fixings:
+    get:
+      tags: [Configuration]
+      operationId: listFixings
+      parameters:
+        - name: rateCode
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Market fixings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Fixing' }
+
+  /api/v1/profiles/{accountId}:
+    get:
+      tags: [Configuration]
+      operationId: getProfile
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Account interest profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/dashboard/summary:
+    get:
+      tags: [Operations]
+      operationId: dashboard
+      responses:
+        '200':
+          description: Portfolio KPIs and recent activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+
+  /api/v1/audit:
+    get:
+      tags: [Operations]
+      operationId: audit
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 100, maximum: 500 }
+      responses:
+        '200':
+          description: Latest audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AuditEvent' }
+
+components:
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema: { type: string, example: ACC-001 }
+    AccountIdQuery:
+      name: accountId
+      in: query
+      required: false
+      schema: { type: string }
+    ScenarioId:
+      name: scenarioId
+      in: path
+      required: true
+      schema: { type: string, example: TC-001 }
+    OperatorHeader:
+      name: X-Operator
+      in: header
+      required: false
+      schema: { type: string, default: ops.user }
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unprocessable:
+      description: Controlled pricing or validation failure
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Problem:
+      type: object
+      required: [status, code, title, detail]
+      properties:
+        status: { type: integer, example: 422 }
+        code:
+          type: string
+          enum: [MISSING_FIXING, TIER_GAP, TIER_OVERLAP, FLOOR_GT_CAP, UNAUTHORIZED_OVERDRAFT_DETECTED, NO_SCHEME_RESOLVED, VALIDATION_ERROR, DUPLICATE_SUPPRESSED]
+        title: { type: string }
+        detail: { type: string }
+        accountId: { type: string }
+
+    CalculationRequest:
+      type: object
+      required: [accountId, currency, calculationDate, nextProcessingDate, dayEndLedgerBalance, totalRelationshipBalance]
+      properties:
+        accountId: { type: string, example: ACC-001 }
+        currency: { type: string, example: HKD }
+        calculationDate: { type: string, format: date, example: '2001-02-03' }
+        nextProcessingDate: { type: string, format: date, example: '2001-02-05' }
+        dayEndLedgerBalance: { type: number, example: 450000.00 }
+        totalRelationshipBalance: { type: number, example: 450000.00 }
+        openingAccruedInterest: { type: number, default: 0, example: 1000.00 }
+        staff: { type: boolean, default: false, description: Staff salary preferential plan indicator. }
+        nciExemption: { type: boolean, default: false }
+        schemeCode: { type: string, description: Simulation-time scheme selection; recorded as an explicit override in the resolution chain. }
+        overdraftEligible: { type: boolean, default: false, description: Permits negative balances to route to the debit engine instead of raising an exception. }
+        schedule:
+          type: object
+          description: Optional per-business-date scheme pin used to replay FR-06 interval splits such as a weekend rate change.
+          additionalProperties: { type: string }
+          example:
+            '2021-11-05': SCH-SPLIT-FRI
+            '2021-11-06': SCH-SPLIT-SAT
+            '2021-11-07': SCH-SPLIT-SAT
+
+    CalculationResponse:
+      type: object
+      required: [accountId, calculationDate, resolvedSchemeId, dayCountMethod, daysInYear, elapsedDays, tierMethod, calcMode, appliedRate, dailyRateFactor, rawCalculatedAmount, dailyAccrualStored, displayAmount, interestType, reconciliationStatus, breakdown]
+      properties:
+        accountId: { type: string }
+        currency: { type: string }
+        calculationDate: { type: string, format: date }
+        resolvedSchemeId: { type: string, example: SCH-HKD-STD-01 }
+        dayCountMethod: { type: string, enum: [A, B, C, E] }
+        daysInYear: { type: integer, example: 365 }
+        elapsedDays: { type: integer, example: 2 }
+        tierMethod: { type: string, enum: [STRAIGHT, MULTI_STEP] }
+        calcMode: { type: string, enum: [SIMPLE, COMPOUND] }
+        appliedRate: { type: number, description: Decimal fraction, example: 0.07 }
+        locatedTier: { $ref: '#/components/schemas/LocatedTier' }
+        dailyRateFactor: { type: string, example: '0.00019178082191' }
+        rawCalculatedAmount: { type: string, example: '172.60273971900000' }
+        dailyAccrualStored: { type: number, example: 172.60273 }
+        displayAmount: { type: number, example: 172.6 }
+        interestType: { type: string, enum: [CREDIT, NCI] }
+        nciFee: { type: number, description: Present only for NCI, half-up absolute, example: 1.37 }
+        reconciliationStatus: { type: string, enum: [BALANCED, ALARM] }
+        exceptionCode: { type: string }
+        warnings:
+          type: array
+          items: { type: string }
+        breakdown: { $ref: '#/components/schemas/Breakdown' }
+
+    LocatedTier:
+      type: object
+      properties:
+        tierIndex: { type: integer }
+        lower: { type: number }
+        upper: { type: number }
+        rate: { type: number }
+
+    Breakdown:
+      type: object
+      required: [resolution, pricing, factor, amounts, segments]
+      properties:
+        resolution:
+          type: object
+          required: [winner, chain]
+          properties:
+            winner: { type: string, example: ACCOUNT_SCHEME_OVERRIDE }
+            chain:
+              type: array
+              items:
+                type: object
+                properties:
+                  rule: { type: string }
+                  candidate: { type: string }
+                  applied: { type: boolean }
+                  reason: { type: string }
+        pricing:
+          type: object
+          properties:
+            sourceRateCode: { type: string }
+            sourceRate: { type: number }
+            marginPct: { type: number }
+            marginAdditive: { type: number }
+            baseRate: { type: number }
+            variancePct: { type: number }
+            tierSpread: { type: number }
+            bonusSpread: { type: number }
+            derivedRate: { type: number }
+            floorRate: { type: number }
+            capRate: { type: number }
+            appliedRate: { type: number }
+            clamped: { type: boolean }
+            fallbackApplied: { type: boolean }
+        tierSlices:
+          type: array
+          items:
+            type: object
+            properties:
+              index: { type: integer }
+              lower: { type: number }
+              upper: { type: number }
+              rate: { type: number }
+              sliceBalance: { type: number }
+              amount: { type: number }
+        factor:
+          type: object
+          properties:
+            dayOption: { type: string }
+            denominator: { type: integer }
+            elapsedDays: { type: integer }
+            dailyFactor: { type: string }
+            compoundFactor: { type: string }
+            openingAccrualBasis: { type: number }
+        segments:
+          type: array
+          items:
+            type: object
+            properties:
+              from: { type: string, format: date }
+              to: { type: string, format: date }
+              days: { type: integer }
+              appliedRate: { type: number }
+              amount: { type: number }
+        amounts:
+          type: object
+          properties:
+            raw: { type: string }
+            stored: { type: number }
+            display: { type: number }
+
+    Scenario:
+      type: object
+      required: [id, title, category, requirement, request, expected, uiPage]
+      properties:
+        id: { type: string, example: TC-001 }
+        title: { type: string }
+        category: { type: string, enum: [A, B, C, D, E] }
+        requirement: { type: string, example: FR-04 }
+        description: { type: string }
+        uiPage: { type: string, enum: [calculate, ledger, adjustments] }
+        request: { $ref: '#/components/schemas/CalculationRequest' }
+        expected:
+          type: object
+          properties:
+            stored: { type: number }
+            display: { type: number }
+            dailyFactor: { type: string }
+            interestType: { type: string }
+            appliedRate: { type: number }
+            nciFee: { type: number }
+            exceptionCode: { type: string }
+            ruleAssertion: { type: string }
+
+    EodResponse:
+      type: object
+      required: [calculation, accrualId, reconciliation]
+      properties:
+        calculation: { $ref: '#/components/schemas/CalculationResponse' }
+        accrualId: { type: string }
+        persistedStoredAmount: { type: number }
+        reconciliation: { $ref: '#/components/schemas/Reconciliation' }
+
+    Accrual:
+      type: object
+      properties:
+        accrualId: { type: string }
+        accountId: { type: string }
+        accrualDate: { type: string, format: date }
+        dayEndBalance: { type: number }
+        appliedRate: { type: number }
+        dailyFactor: { type: string }
+        accruedAmount: { type: number }
+        interestType: { type: string, enum: [CREDIT, NCI] }
+        status: { type: string }
+
+    Adjustment:
+      type: object
+      properties:
+        adjustmentId: { type: string }
+        accountId: { type: string }
+        valueDate: { type: string, format: date }
+        postingDate: { type: string, format: date }
+        originalAccrual: { type: number }
+        revisedAccrual: { type: number }
+        deltaAmount: { type: number }
+        idempotencyKey: { type: string }
+        reasonCode: { type: string }
+
+    AdjustmentRequest:
+      type: object
+      required: [accountId, valueDate, deltaBalance, reasonCode]
+      properties:
+        accountId: { type: string }
+        valueDate: { type: string, format: date }
+        deltaBalance: { type: number, example: 50000.00 }
+        reasonCode: { type: string, example: BACKDATED_DEPOSIT }
+        idempotencyKey: { type: string, description: Optional; derived deterministically when omitted }
+        postingDate: { type: string, format: date, description: Defaults to the value-date replay end date }
+
+    AdjustmentResponse:
+      type: object
+      required: [adjustment, duplicateSuppressed, replayedDays]
+      properties:
+        adjustment: { $ref: '#/components/schemas/Adjustment' }
+        duplicateSuppressed: { type: boolean }
+        replayedDays: { type: integer }
+        message: { type: string }
+
+    PostingInstruction:
+      type: object
+      properties:
+        instructionId: { type: string }
+        accountId: { type: string }
+        periodStart: { type: string, format: date }
+        periodEnd: { type: string, format: date }
+        totalInterest: { type: number }
+        postingType: { type: string, enum: [CAPITALIZE, NCI_CHARGE] }
+        idempotencyKey: { type: string }
+        status: { type: string, enum: [PENDING, POSTED, ALARM] }
+
+    CapitalizationRequest:
+      type: object
+      required: [accountId, periodStart, periodEnd]
+      properties:
+        accountId: { type: string }
+        periodStart: { type: string, format: date }
+        periodEnd: { type: string, format: date }
+        postingDate: { type: string, format: date }
+
+    CapitalizationResponse:
+      type: object
+      required: [instruction, openingPosition, accruedInPeriod, adjustmentsInPeriod, capitalizedAmount, closingPosition, duplicateSuppressed, reconciliation]
+      properties:
+        instruction: { $ref: '#/components/schemas/PostingInstruction' }
+        openingPosition: { type: number }
+        accruedInPeriod: { type: number }
+        adjustmentsInPeriod: { type: number }
+        capitalizedAmount: { type: number }
+        closingPosition: { type: number }
+        duplicateSuppressed: { type: boolean }
+        reconciliation: { $ref: '#/components/schemas/Reconciliation' }
+
+    Reconciliation:
+      type: object
+      required: [accountId, businessDate, opening, accruals, adjustments, capitalized, closing, residual, status, tolerance]
+      properties:
+        accountId: { type: string }
+        businessDate: { type: string, format: date }
+        opening: { type: number }
+        accruals: { type: number }
+        adjustments: { type: number }
+        capitalized: { type: number }
+        closing: { type: number }
+        residual: { type: number }
+        status: { type: string, enum: [BALANCED, ALARM] }
+        tolerance: { type: number, example: 0.00001 }
+
+    LedgerView:
+      type: object
+      required: [accountId, currency, position, accruals, adjustments, postings, reconciliation]
+      properties:
+        accountId: { type: string }
+        currency: { type: string }
+        position: { type: number }
+        openingPosition: { type: number }
+        accruals:
+          type: array
+          items: { $ref: '#/components/schemas/Accrual' }
+        adjustments:
+          type: array
+          items: { $ref: '#/components/schemas/Adjustment' }
+        postings:
+          type: array
+          items: { $ref: '#/components/schemas/PostingInstruction' }
+        reconciliation: { $ref: '#/components/schemas/Reconciliation' }
+
+    Scheme:
+      type: object
+      properties:
+        schemeId: { type: string }
+        versionNo: { type: integer }
+        schemeName: { type: string }
+        calcMode: { type: string, enum: [SIMPLE, COMPOUND] }
+        tierMethod: { type: string, enum: [STRAIGHT, MULTI_STEP] }
+        dayOption: { type: string, enum: [A, B, C, E] }
+        baseRateCode: { type: string }
+        minRate: { type: number }
+        maxRate: { type: number }
+        effectiveFrom: { type: string, format: date }
+        effectiveTo: { type: string, format: date }
+
+    TierCell:
+      type: object
+      properties:
+        tierId: { type: string }
+        schemeId: { type: string }
+        tierIndex: { type: integer }
+        trbLower: { type: number }
+        trbUpper: { type: number }
+        balLower: { type: number }
+        balUpper: { type: number }
+        baseSpread: { type: number }
+        pctVariance: { type: number }
+        bonusSpread: { type: number }
+        sourceRateCode: { type: string }
+        minRate: { type: number }
+        maxRate: { type: number }
+
+    TierMatrixView:
+      type: object
+      required: [schemeId, cells, validation]
+      properties:
+        schemeId: { type: string }
+        cells:
+          type: array
+          items: { $ref: '#/components/schemas/TierCell' }
+        validation:
+          type: object
+          properties:
+            valid: { type: boolean }
+            issues:
+              type: array
+              items:
+                type: object
+                properties:
+                  code: { type: string }
+                  detail: { type: string }
+
+    Fixing:
+      type: object
+      properties:
+        rateCode: { type: string }
+        fixingDate: { type: string, format: date }
+        tenor: { type: string }
+        bidRate: { type: number }
+        offerRate: { type: number }
+        appliedRate: { type: number }
+        status: { type: string, enum: [ACTIVE, MISSING] }
+        fallbackRateCode: { type: string }
+
+    Profile:
+      type: object
+      properties:
+        accountId: { type: string }
+        currency: { type: string }
+        productCode: { type: string }
+        customerGroup: { type: string }
+        staffInd: { type: string, enum: ['Y', 'N'] }
+        nciExemptInd: { type: string, enum: ['Y', 'N'] }
+        schemeOverrideId: { type: string }
+        overrideFromDate: { type: string, format: date }
+        overrideToDate: { type: string, format: date }
+
+    Dashboard:
+      type: object
+      properties:
+        accountsProcessed: { type: integer }
+        totalCreditAccrued: { type: number }
+        totalNciCharged: { type: number }
+        postingsIssued: { type: integer }
+        reconciliationAlarms: { type: integer }
+        trend:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              credit: { type: number }
+              nci: { type: number }
+        recentActivity:
+          type: array
+          items: { $ref: '#/components/schemas/AuditEvent' }
+
+    AuditEvent:
+      type: object
+      properties:
+        eventId: { type: string }
+        occurredAt: { type: string, format: date-time }
+        operator: { type: string }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: string }
+        detail: { type: string }

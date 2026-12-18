@@ -1,0 +1,34 @@
+# Build artefacts
+target/
+build/
+dist/
+*.class
+*.jar
+
+# Node
+node_modules/
+.vite/
+coverage/
+
+# Runtime data
+backend/data/
+*.mv.db
+*.trace.db
+
+# Generated evidence
+evidence/e2e/
+evidence/workbook_26/
+evidence/*.json
+docs/test-evidence/
+evidence.zip
+
+# IDE / tool caches
+.zcode/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+nohup.out

@@ -1,0 +1,33 @@
+server:
+  port: 8091
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: obs-interest-engine
+  datasource:
+    url: jdbc:h2:file:./data/obs;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ''
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    serialization:
+      write-bigdecimal-as-plain: true
+      indent-output: false
+    default-property-inclusion: non_null
+
+logging:
+  level:
+    com.hsbc.obs.interest: INFO
